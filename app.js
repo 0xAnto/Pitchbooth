@@ -294,7 +294,7 @@ function offerDownload(channels) {
   const link = elementById("download");
   URL.revokeObjectURL(link.href);
   link.href = URL.createObjectURL(new Blob([encodeWav(channels, audioContext.sampleRate)], { type: "audio/wav" }));
-  link.download = "vocal-booth.wav";
+  link.download = "pitchbooth.wav";
   link.hidden = false;
 }
 
