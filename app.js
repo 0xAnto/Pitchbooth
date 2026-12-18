@@ -5,7 +5,7 @@ import { createAudioEngine } from "./audio.js";
 import { analyseTake, resampledTo } from "./take.js";
 import { KEY_NAMES, chartNotesOf, drawChart } from "./chart.js";
 import { fullView, timeAtFraction, zoomView, pinchLengthFactor, scrollView, scrollSecondsOfWheel, followPlayhead, rangeText } from "./chart-view.js";
-import { LIVE_FRAME_SECONDS, newestPitchHz, readoutOf, clockText, liveViewOf, grownRange } from "./live.js";
+import { LIVE_FRAME_SECONDS, readoutOf, clockText, liveViewOf, grownRange } from "./live.js";
 import * as store from "./store.js";
 
 const elementById = id => document.getElementById(id);
@@ -55,7 +55,7 @@ const defaultControls = readControls();
 
 let take = null, backing = null, activeRecording = null, handTracker = null, handTrackerLoad = null;
 let playheadSample = 0, handShiftSemitones = 0, view = null;
-let liveTrace = null, liveMidiNote = NaN, readoutShownAt = -Infinity;
+let liveTrace = null, liveMidiNote = NaN, readoutShownAt = -Infinity, livePitchWorker = null, livePitchRequest = null;
 let currentProject = null, takeList = [], controlsSaveTimer = null;
 
 function nextNumberedName(prefix, names) {
@@ -320,15 +320,26 @@ function animatePlayback(operation) {
   requestAnimationFrame(() => animatePlayback(operation));
 }
 
+function showLivePitch({ data: pitchHz }) {
+  const { operation, seconds } = livePitchRequest;
+  livePitchRequest = null;
+  if (transport.state.operation !== operation || transport.state.mode !== "recording") return;
+  liveMidiNote = pitchHz > 0 ? hzToMidiNote(pitchHz) : NaN;
+  if (pitchHz > 0) {
+    Object.assign(liveTrace, grownRange(liveTrace, liveMidiNote));
+    liveTrace.notes[Math.floor(seconds / LIVE_FRAME_SECONDS)] = liveMidiNote;
+  }
+}
+
 function animateRecording(operation) {
   if (transport.state.operation !== operation || !controlsOf(transport.state).liveChart) return;
   const seconds = engine.recordedSeconds(activeRecording), now = performance.now();
-  liveMidiNote = NaN;
-  const pitchHz = transport.state.mode === "recording" ? newestPitchHz(engine.readLiveSamples(activeRecording), audioContext.sampleRate) : 0;
-  if (pitchHz > 0) {
-    liveMidiNote = hzToMidiNote(pitchHz);
-    Object.assign(liveTrace, grownRange(liveTrace, liveMidiNote));
-    liveTrace.notes[Math.floor(seconds / LIVE_FRAME_SECONDS)] = liveMidiNote;
+  if (transport.state.mode !== "recording") liveMidiNote = NaN;
+  else if (!livePitchRequest) {
+    // ponytail: one request at a time; the animation frames during a request do not detect a pitch.
+    livePitchRequest = { operation, seconds };
+    livePitchWorker ??= Object.assign(new Worker(new URL("./live.js", import.meta.url), { type: "module" }), { onmessage: showLivePitch });
+    livePitchWorker.postMessage({ samples: engine.readLiveSamples(activeRecording), sampleRate: audioContext.sampleRate });
   }
   if (now - readoutShownAt >= READOUT_INTERVAL_MILLISECONDS) {
     readoutShownAt = now;

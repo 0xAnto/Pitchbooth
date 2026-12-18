@@ -30,3 +30,6 @@ export const grownRange = ({ lowestNote, highestNote }, midiNote) => ({
   lowestNote: midiNote < lowestNote ? midiNote - CHART_MARGIN_NOTES : lowestNote,
   highestNote: midiNote > highestNote ? midiNote + CHART_MARGIN_NOTES : highestNote,
 });
+
+// This module is also the Worker of the live chart, so that the pitch detection does not run on the main thread.
+if (typeof WorkerGlobalScope !== "undefined") onmessage = ({ data: { samples, sampleRate } }) => postMessage(newestPitchHz(samples, sampleRate));

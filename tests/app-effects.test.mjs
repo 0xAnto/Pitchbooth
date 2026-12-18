@@ -136,7 +136,8 @@ async function openFakePage(prepareStore = () => {}) {
   globalThis.fakePage = page;
   globalThis.document = { getElementById: page.byId, querySelectorAll: () => [], createElement: tagName => fakeElement({ tagName: tagName.toUpperCase() }) };
   Object.assign(globalThis, {
-    Option: FakeOption, devicePixelRatio: 1, getComputedStyle: () => ({ getPropertyValue: () => "" }), requestAnimationFrame: () => 0,
+    Option: FakeOption, devicePixelRatio: 1, getComputedStyle: () => ({ getPropertyValue: () => "" }), requestAnimationFrame: () => 0, // Only the live chart gets a fake Worker. The other Workers fail as in plain Node, so that the analysis uses its fallbacks.
+    Worker: class { constructor(url) { if (!String(url).endsWith("/live.js")) throw new ReferenceError("Worker is not defined"); } postMessage() {} },
     addEventListener() {}, confirm: () => true, HTMLMediaElement: { HAVE_CURRENT_DATA: 2 },
   });
   Object.defineProperty(globalThis, "navigator", { configurable: true, value: { mediaDevices: { getUserMedia: async constraints => {
