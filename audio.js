@@ -1,6 +1,6 @@
 import { startTap } from "./wav.js";
 
-export const PLATE_NAME = "Plate";
+const PLATE_NAME = "Plate";
 const PLATE_SECONDS = 1.8, PLATE_DECAY_RATE = 6.9, PLATE_NOISE_SMOOTHING = 0.35;
 const START_LEAD_SECONDS = 0.1;
 const DYNAMICS_COMPRESSOR_DELAY_SECONDS = 0.006;

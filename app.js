@@ -16,7 +16,6 @@ const HAND_MODEL_URL = "https://storage.googleapis.com/mediapipe-models/hand_lan
 const RAW_MICROPHONE = { echoCancellation: false, autoGainControl: false, noiseSuppression: false, channelCount: 1 };
 const SAVED_CONTROLS_SELECTOR = ".controls input:not([type=file], #cam, #gateThreshold), .controls select";
 const CONTROLS_SAVE_DELAY_MILLISECONDS = 500;
-const LAST_SAVED_PROJECT = null;
 const PROJECT_NAME_PREFIX = "Project ", TAKE_NAME_PREFIX = "Take ";
 const ZOOM_IN_LENGTH_FACTOR = 0.5, ZOOM_OUT_LENGTH_FACTOR = 2, KEY_SCROLL_VIEW_FRACTION = 0.1;
 const NO_TAKE_RANGE_TEXT = "No take", PAUSED_READOUT_TEXT = "Paused";
@@ -270,15 +269,10 @@ function renderTransport(state) {
   const playButton = elementById("play");
   Object.assign(playButton, { disabled: !controls.play, textContent: controls.playLabel });
   playButton.setAttribute("data-playing", state.mode === "playing" ? "true" : "false");
-  elementById("open").disabled = !controls.openTake;
-  elementById("openBacking").disabled = !controls.openBacking;
-  elementById("removeBacking").disabled = !controls.removeBacking;
-  elementById("detect").disabled = !controls.detectKey;
-  elementById("project").disabled = !controls.openProject;
-  elementById("projectName").disabled = !controls.renameProject;
-  elementById("newProject").disabled = !controls.newProject;
-  elementById("deleteProject").disabled = !controls.deleteProject;
-  for (const zoomButton of ["zoomIn", "zoomOut", "showAll"]) elementById(zoomButton).disabled = !controls.changeView;
+  const enabledBy = { open: "openTake", openBacking: "openBacking", removeBacking: "removeBacking", detect: "detectKey", project: "openProject",
+    projectName: "renameProject", newProject: "newProject", deleteProject: "deleteProject", zoomIn: "changeView", zoomOut: "changeView", showAll: "changeView",
+    denoise: "analysisSettings", denoiseLimit: "analysisSettings" };
+  for (const [id, control] of Object.entries(enabledBy)) elementById(id).disabled = !controls[control];
   for (const row of elementById("takes").children) {
     const [selectButton, deleteButton] = row.children;
     if (+row.dataset.takeId === state.takeId) row.setAttribute("aria-current", "true");
@@ -286,7 +280,6 @@ function renderTransport(state) {
     selectButton.disabled = !controls.selectTake;
     deleteButton.disabled = !controls.deleteTake;
   }
-  elementById("denoise").disabled = elementById("denoiseLimit").disabled = !controls.analysisSettings;
 }
 
 function offerDownload(channels) {
@@ -472,7 +465,7 @@ const transport = createMachine(TRANSPORT_TABLE, INITIAL_TRANSPORT, {
       clearTake();
       showBacking(storedBacking);
       writeControls({ ...defaultControls, ...project.controls });
-      engine.selectRoom(elementById("room").value).catch(() => showStatus("The room does not load. The reverb keeps the room before it."));
+      selectRoom();
       elementById("projectName").value = project.name;
       showProjects(projects, project.id);
       showTakes(takes);
@@ -668,8 +661,10 @@ elementById("cam").onchange = () => {
   renderHand(hand.state);
 };
 
-elementById("room").onchange = () => engine.selectRoom(elementById("room").value)
-  .catch(() => showStatus("The room does not load. The reverb keeps the room before it."));
+function selectRoom() {
+  engine.selectRoom(elementById("room").value).catch(() => showStatus("The room does not load. The reverb keeps the room before it."));
+}
+elementById("room").onchange = selectRoom;
 
 for (const analysisSetting of [elementById("denoise"), elementById("denoiseLimit")]) {
   analysisSetting.addEventListener("change", () => loadTakeFromSamples(async () => take.rawSamples, { type: "reanalyse" }));
@@ -679,4 +674,4 @@ savedControls().forEach(control => control.addEventListener("input", scheduleCon
 addEventListener("resize", () => transport.state.mode === "playing" || drawCurrentChart());
 renderTransport(transport.state);
 applyControls();
-transport.dispatch({ type: "openProject", projectId: LAST_SAVED_PROJECT });
+transport.dispatch({ type: "openProject", projectId: null });
