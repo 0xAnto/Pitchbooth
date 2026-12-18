@@ -1,0 +1,98 @@
+Sources of the room impulse responses
+=====================================
+
+Each file is a measured impulse response of a real room. Each file is changed from its source:
+resampled to 48 kHz where necessary, converted to 16-bit stereo, cut at the start and at the end,
+faded out at the end, and made louder. The exact ffmpeg command is given for each file.
+The downloads are from 2026-12-18.
+
+
+booth.wav - "Vocal booth"
+-------------------------
+Source:   Aachen Impulse Response (AIR) Database, release 1.4
+          https://www.iks.rwth-aachen.de/forschung/tools-downloads/databases/aachen-impulse-response-database/
+          Download: https://www.iks.rwth-aachen.de/fileadmin/user_upload/downloads/forschung/tools-downloads/air_database_release_1_4.zip
+          Files in AIR_wav_files.zip: air_booth_1_0_1.wav (left) and air_booth_0_0_1.wav (right).
+          Room: studio booth. No dummy head. Distance from the loudspeaker to the microphones: 0.5 m.
+Author:   Marco Jeub, Institute of Communication Systems and Data Processing (IND), RWTH Aachen University.
+          Paper: M. Jeub, M. Schaefer, and P. Vary, "A Binaural Room Impulse Response Database for the
+          Evaluation of Dereverberation Algorithms", Proc. 16th International Conference on Digital Signal
+          Processing (DSP), Santorini, Greece, 2009.
+License:  MIT. The license text is in the file license.txt of the download. It is copied below, and it must stay with the file.
+Command:  ffmpeg -i air_booth_1_0_1.wav -i air_booth_0_0_1.wav -filter_complex
+          "[0][1]join=inputs=2:channel_layout=stereo,atrim=end_sample=24000,afade=t=out:st=0.45:d=0.05,volume=1.42"
+          -ar 48000 -c:a pcm_s16le -bitexact booth.wav
+
+    MIT License
+
+    Copyright (c) 2011 RWTH Aachen University
+                  Institute of Communication Systems and Data Processing (IND)
+                  https://www.iks.rwth-aachen.de/forschung/tools-downloads/databases/aachen-impulse-response-database/
+                  Marco Jeub, jeub@ind.rwth-aachen.de
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+
+studio.wav - "Studio room"
+--------------------------
+Source:   OpenAIR, "Genesis 6 Studio - Live Room Drum Set Up" (University of York, live room of 35.2 cubic metres)
+          Page: https://www.openair.hosted.york.ac.uk/?page_id=483
+          Copy of the page with the license statement: https://web.archive.org/web/20260125124222/https://www.openair.hosted.york.ac.uk/?page_id=483
+          Download: https://webfiles.york.ac.uk/OPENAIR/IRs/genesis-6-studio-live-room-drum-set/genesis-6-studio-live-room-drum-set.zip
+          File: b-format/crash_ir.wav (source at the crash cymbal position, 2.13 m from the microphone).
+Author:   Measurement team: Daniel Johnston and Panagiotis Kompotis, 2017-02-17.
+License:  Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+          The page says: "This work is licensed under a Creative Commons Attribution 4.0 International License."
+          The page says: "Attribute this work to: www.openairlib.net"
+Credit:   "Genesis 6 Studio - Live Room Drum Set Up" impulse response from www.openairlib.net,
+          licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: converted from
+          B-format to stereo, resampled, cut, faded, and made louder.
+Command:  ffmpeg -i crash_ir.wav -af
+          "aresample=48000,pan=stereo|c0=0.707*c0+0.5*c2|c1=0.707*c0-0.5*c2,atrim=start_sample=273:end_sample=29073,asetpts=PTS-STARTPTS,afade=t=out:st=0.5:d=0.1,volume=2.65"
+          -c:a pcm_s16le -bitexact studio.wav
+
+
+hall.wav - "Concert hall"
+-------------------------
+Source:   OpenAIR, "Jack Lyons Concert Hall (University of York)" (hall with as many as 350 seats)
+          Page: https://www.openair.hosted.york.ac.uk/?page_id=571
+          Copy of the page with the license statement: https://web.archive.org/web/20260125111616/https://www.openair.hosted.york.ac.uk/?page_id=571
+          Download: https://webfiles.york.ac.uk/OPENAIR/IRs/jack-lyons-concert-hall-university-york/jack-lyons-concert-hall-university-york.zip
+          File: b-format/rir_jack_lyons_lp1_96k.wav (source at the centre of the orchestra, microphone at the
+          position of the conductor, 3 m from the source).
+Author:   Measurement team: Alexander Duffell, Zhong Li, and Aishwarya Sridhar, Audiolab, University of York, 2017-03-27.
+License:  Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+          The page says: "This work is licensed under a Creative Commons Attribution 4.0 International License."
+          The page says: "Attribute this work to: www.openairlib.net Audiolab, University of York Alex Duffell Aishwarya Sridhar Zhong Li"
+Credit:   "Jack Lyons Concert Hall (University of York)" impulse response from www.openairlib.net, Audiolab,
+          University of York, by Alex Duffell, Aishwarya Sridhar, and Zhong Li, licensed under CC BY 4.0
+          (https://creativecommons.org/licenses/by/4.0/). Changed: converted from B-format to stereo,
+          resampled, cut, faded, and made louder.
+Command:  ffmpeg -i rir_jack_lyons_lp1_96k.wav -af
+          "aresample=48000,pan=stereo|c0=0.707*c0+0.5*c2|c1=0.707*c0-0.5*c2,atrim=start_sample=805:end_sample=120805,asetpts=PTS-STARTPTS,afade=t=out:st=2.2:d=0.3,volume=1.28"
+          -c:a pcm_s16le -bitexact hall.wav
+
+
+Notes
+-----
+- The stereo files from OpenAIR are two virtual cardioid microphones that point left and right. They are made
+  from the W channel (channel 1) and the Y channel (channel 3) of the B-format file.
+- The OpenAIR web site (www.openairlib.net) did not answer correctly on 2026-12-18: its certificate was expired.
+  The audio files are from the file server of the University of York. The license statements are from the
+  copies of the OpenAIR pages in the Internet Archive (2026-01-25). The downloaded archives contain no license file.

@@ -1,0 +1,61 @@
+DeepFilterNet runtime files for denoise.js
+==========================================
+
+Source of all files: https://github.com/Rikorose/DeepFilterNet
+Commit: 7b14b895fe7fc42cab72b4a4c1e49c982bd6404b (2026-11-06, branch main, libDF version 0.5.7-pre)
+License of the code and of the model weights: MIT OR Apache-2.0 (README.md of the repository, section "License").
+Copyright (c) 2021 Hendrik Schröter.
+
+Files
+-----
+
+DeepFilterNet3_onnx.tar.gz   7983136 bytes
+  The DeepFilterNet3 model. An unchanged copy of models/DeepFilterNet3_onnx.tar.gz from the commit.
+  License: MIT OR Apache-2.0.
+  sha256 c94d91f70911001c946e0fabb4aa9adc37045f45a03b56008cb0c8244cb63616
+
+df_bg.wasm                   11304364 bytes
+  libDF (the folder libDF of the commit) with the feature `wasm`. This is a local build of the
+  unchanged source. The repository does not publish a WASM file.
+  License: MIT OR Apache-2.0. The file also contains the Rust crates that libDF uses (tract 0.21.4,
+  rustfft 6.2.0, ndarray 0.15.6, and others). `cargo tree` shows these licenses for them:
+  MIT, Apache-2.0, Unlicense, Zlib, 0BSD, BSD-2-Clause, CC0-1.0 (all permissive).
+  sha256 8f5aa96e88082578b66523ce7f92258658f9bacf36cfdf86b3979c380de807f1
+
+df.js                        12232 bytes
+  The JavaScript glue for df_bg.wasm. wasm-bindgen 0.2.92 makes it from the build. License: MIT OR Apache-2.0.
+  sha256 e700ec30770280655e18922131edf31cd78fcd04880e3940d62fb58f0603d852
+
+LICENSE-MIT, LICENSE-APACHE
+  Unchanged copies from the commit.
+
+How to build df_bg.wasm and df.js again
+---------------------------------------
+
+Tools: rustc 1.94.1 with the target wasm32-unknown-unknown, and wasm-bindgen-cli 0.2.92
+(`cargo install wasm-bindgen-cli --version 0.2.92 --locked`).
+
+  git clone https://github.com/Rikorose/DeepFilterNet.git && cd DeepFilterNet
+  git checkout 7b14b895fe7fc42cab72b4a4c1e49c982bd6404b
+  RUSTFLAGS="-C target-feature=+simd128" cargo build --release --target wasm32-unknown-unknown \
+    -p deep_filter --no-default-features --features wasm
+  wasm-bindgen --target web --no-typescript --remove-name-section --remove-producers-section \
+    --out-dir pkg target/wasm32-unknown-unknown/release/df.wasm
+
+Notes:
+- The build without `--locked` is necessary, because the Cargo.lock of the commit is not up to date.
+  cargo then selects the versions of some crates again. Thus a new build can give a file with a different sha256.
+- `+simd128` makes the WASM use SIMD instructions. Chrome 91 and later can run it.
+
+Test clips (not in this project)
+--------------------------------
+
+tests/denoise.test.mjs uses two real sung clips if they are in /tmp/vb-denoise/real/. Commands to get them:
+
+  curl -o twinkle.ogg "https://upload.wikimedia.org/wikipedia/commons/4/4f/Twinkle_Twinkle_Little_Star_-_sung_with_full_lyrics.ogg"
+  ffmpeg -ss 5 -t 8 -i twinkle.ogg -ac 1 -ar 48000 /tmp/vb-denoise/real/twinkle.wav
+  curl -o rain.mp3 "https://upload.wikimedia.org/wikipedia/commons/4/4d/Singin%27_in_the_Rain.mp3"
+  ffmpeg -ss 5 -t 8 -i rain.mp3 -ac 1 -ar 48000 /tmp/vb-denoise/real/rain.wav
+
+- "Twinkle Twinkle Little Star - sung with full lyrics.ogg", Wikimedia Commons, by Dcoetzee, license CC0.
+- "Singin' in the Rain.mp3", Wikimedia Commons, vocals by Cary Bass-Deschenes, license CC BY 4.0.

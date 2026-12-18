@@ -1,0 +1,23 @@
+[
+  {
+    "name": "Vocal booth",
+    "file": "booth.wav",
+    "seconds": 0.5,
+    "source": "Aachen Impulse Response Database 1.4, studio booth, RWTH Aachen University",
+    "license": "MIT"
+  },
+  {
+    "name": "Studio room",
+    "file": "studio.wav",
+    "seconds": 0.6,
+    "source": "OpenAIR, Genesis 6 Studio live room, University of York, www.openairlib.net",
+    "license": "CC BY 4.0"
+  },
+  {
+    "name": "Concert hall",
+    "file": "hall.wav",
+    "seconds": 2.5,
+    "source": "OpenAIR, Jack Lyons Concert Hall, University of York, www.openairlib.net",
+    "license": "CC BY 4.0"
+  }
+]

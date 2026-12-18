@@ -1,0 +1,11 @@
+ONNX Runtime Web (WebAssembly build, CPU only)
+
+Files:   ort.wasm.bundle.min.mjs     (77024 bytes, sha256 51bd7168175767324ab0acfcfc4ca94a096a3826e3ebac9ccc4f195eb865f8dd)
+         ort-wasm-simd-threaded.wasm (14848852 bytes, sha256 4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d)
+Source:  https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.31.1.tgz (folder package/dist)
+Project: https://github.com/microsoft/onnxruntime
+Version: 1.31.1
+License: MIT, Copyright (c) Microsoft Corporation
+         Full text: https://github.com/microsoft/onnxruntime/blob/main/LICENSE
+
+The files are not changed. The other files of the package (WebGPU, WebGL, JSPI, source maps) are not here because pitch-nn.js does not load them.
